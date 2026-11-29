@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using BepInEx;
 using HarmonyLib;
 using UnityEngine;
@@ -12,17 +11,22 @@ namespace OverweightSkill
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string Guid = "fr.romaindurand.overweightskill";
-        private const string Version = "1.0.0";
+        private const string Version = "1.0.1";
 
         // Keep this ID stable. Valheim stores its integer value in character saves.
         private const Skills.SkillType Overweight = (Skills.SkillType)476197535;
         private const string DescriptionKey = "overweightskill_description";
         private static readonly string NameKey = "skill_" + ((int)Overweight).ToString(CultureInfo.InvariantCulture);
-        private static Sprite skillIcon;
+        // Skills retain this definition even if their component awakes before ObjectDB.
+        private static readonly Skills.SkillDef SkillDefinition = new Skills.SkillDef
+        {
+            m_skill = Overweight,
+            m_description = "$" + DescriptionKey,
+            m_increseStep = 1f
+        };
 
         private readonly WalkingProgress progress = new WalkingProgress();
         private Harmony harmony;
-        private Texture2D iconTexture;
         private Player trackedPlayer;
         private Rigidbody body;
         private Vector2 previousPosition;
@@ -31,20 +35,6 @@ namespace OverweightSkill
 
         private void Awake()
         {
-            using (Stream icon = typeof(Plugin).Assembly.GetManifestResourceStream("OverweightSkill.icon.png"))
-            using (var bytes = new MemoryStream())
-            {
-                icon.CopyTo(bytes);
-                iconTexture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                // Select the byte[] overload when Unity also exposes ReadOnlySpan<byte>.
-                var load = typeof(ImageConversion).GetMethod("LoadImage",
-                    new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
-                if (!(bool)load.Invoke(null, new object[] { iconTexture, bytes.ToArray(), true }))
-                    throw new InvalidDataException("Could not decode the Overweight skill icon.");
-            }
-
-            skillIcon = Sprite.Create(iconTexture, new Rect(0, 0, iconTexture.width, iconTexture.height),
-                new Vector2(0.5f, 0.5f));
             harmony = new Harmony(Guid);
             harmony.PatchAll(typeof(Plugin).Assembly);
             Logger.LogInfo($"OverweightSkill {Info.Metadata.Version} loaded ({Info.Metadata.GUID}).");
@@ -60,8 +50,6 @@ namespace OverweightSkill
         private void OnDestroy()
         {
             harmony?.UnpatchSelf();
-            Destroy(skillIcon);
-            Destroy(iconTexture);
         }
 
         private void FixedUpdate()
@@ -130,18 +118,31 @@ namespace OverweightSkill
                 : "Walk while overencumbered to gain experience. Each level adds 2 to your carrying capacity.";
         }
 
+        private static void SetEncumberedIcon(ObjectDB database)
+        {
+            if (!database)
+                return;
+
+            StatusEffect encumbered = database.GetStatusEffect(SEMan.s_statusEffectEncumbered);
+            if (encumbered)
+                SkillDefinition.m_icon = encumbered.m_icon;
+        }
+
+        [HarmonyPatch(typeof(ObjectDB), "UpdateRegisters")]
+        private static class LoadEncumberedIcon
+        {
+            private static void Postfix(ObjectDB __instance) => SetEncumberedIcon(__instance);
+        }
+
         [HarmonyPatch(typeof(Skills), nameof(Skills.Awake))]
         private static class RegisterSkill
         {
             private static void Postfix(Skills __instance)
             {
-                __instance.m_skills.Add(new Skills.SkillDef
-                {
-                    m_skill = Overweight,
-                    m_icon = skillIcon,
-                    m_description = "$" + DescriptionKey,
-                    m_increseStep = 1f
-                });
+                if (!SkillDefinition.m_icon)
+                    SetEncumberedIcon(ObjectDB.instance);
+
+                __instance.m_skills.Add(SkillDefinition);
             }
         }
 

@@ -4,6 +4,20 @@ Overweight is a skill in Valheim's Skills menu. Walk on land with more weight th
 
 XP comes from horizontal movement. The mod compares the distance you walked over the last 24 meters with how far you got from your starting point. A fairly straight route earns more XP. Ordinary turns still count, while walking into a wall or repeatedly circling a small area earns little or none. Pausing keeps your recent route. Your skill level and XP are saved with your character and follow Valheim's skill gain and death settings.
 
+## Screenshots
+
+**Overencumbered inventory.** The character carries 353 weight with a limit of 318.
+
+![Valheim inventory showing 353 carried weight against a limit of 318](docs/screenshots/overencumbered-inventory.png)
+
+**Skills menu.** Overweight appears alongside the other Valheim skills.
+
+![Overweight at level 9 in the Skills menu, with its description visible](docs/screenshots/overweight-skill.png)
+
+**Level-up notification.** The game displays the new Overweight level and the encumbrance icon.
+
+![In-game notification that Overweight reached level 9](docs/screenshots/overweight-level-up.png)
+
 ## Installation
 
 Install OverweightSkill and BepInExPack Valheim in your mod manager. For a local ZIP, use **Settings → Import local mod** after installing BepInExPack. For manual installation, put `OverweightSkill.dll` in your profile's `BepInEx/plugins` folder.
