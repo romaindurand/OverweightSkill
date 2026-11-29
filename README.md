@@ -8,15 +8,15 @@ XP comes from horizontal movement. The mod compares the distance you walked over
 
 **Overencumbered inventory.** The character carries 353 weight with a limit of 318.
 
-![Valheim inventory showing 353 carried weight against a limit of 318](docs/screenshots/overencumbered-inventory.png)
+![Valheim inventory showing 353 carried weight against a limit of 318](https://raw.githubusercontent.com/romaindurand/OverweightSkill/main/docs/screenshots/overencumbered-inventory.png)
 
 **Skills menu.** Overweight appears alongside the other Valheim skills.
 
-![Overweight at level 9 in the Skills menu, with its description visible](docs/screenshots/overweight-skill.png)
+![Overweight at level 9 in the Skills menu, with its description visible](https://raw.githubusercontent.com/romaindurand/OverweightSkill/main/docs/screenshots/overweight-skill.png)
 
 **Level-up notification.** The game displays the new Overweight level and the encumbrance icon.
 
-![In-game notification that Overweight reached level 9](docs/screenshots/overweight-level-up.png)
+![In-game notification that Overweight reached level 9](https://raw.githubusercontent.com/romaindurand/OverweightSkill/main/docs/screenshots/overweight-level-up.png)
 
 ## Installation
 
