@@ -31,3 +31,5 @@ The skill level and XP follow your character across worlds. Keep the mod enabled
 ## Build
 
 Set `VALHEIM_DIR` to the Valheim install directory and `BEPINEX_DIR` to your profile's BepInEx directory. With the .NET 10 SDK and Python 3 installed, run `make package` to build, run the movement and capacity tests, and generate the ZIP in `dist/`. Run `make` to build and copy the DLL to your profile.
+
+Run `make publish` with `tcli` installed and your Thunderstore service account token set as `TCLI_AUTH_TOKEN`. The command builds, verifies, and uploads the ZIP using the destinations in `thunderstore.toml`. [Thunderstore CLI authentication](https://github.com/thunderstore-io/thunderstore-cli/wiki#authentication)

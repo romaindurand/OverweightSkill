@@ -1,0 +1,10 @@
+[package]
+namespace = "romaindurand"
+name = "OverweightSkill"
+
+[publish]
+repository = "https://thunderstore.io"
+communities = ["valheim"]
+
+[publish.categories]
+valheim = ["mods", "misc", "client-side", "utility", "transportation"]
