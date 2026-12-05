@@ -1,6 +1,6 @@
 {
   "name": "OverweightSkill",
-  "version_number": "1.0.2",
+  "version_number": "1.0.3",
   "website_url": "",
   "description": "Adds the Overweight skill. Gain XP by walking while overencumbered and earn up to 200 extra carrying capacity.",
   "dependencies": ["denikson-BepInExPack_Valheim-5.4.2360"]

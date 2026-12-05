@@ -7,7 +7,7 @@ static void Check(bool condition, string message)
         throw new InvalidOperationException(message);
 }
 
-static double Straight(WalkingProgress progress, int meters, bool eligible = true)
+static double Straight(WalkingProgress progress, double meters, bool eligible = true)
 {
     double experience = 0;
     for (int i = 0; i < meters * 8; i++)
@@ -57,8 +57,14 @@ for (int i = 0; i < 6 * 12 * 8; i++)
 Check(backtracking == 0, "Repeated backtracking should grant no XP, even when unloaded on the return.");
 
 progress.Reset();
-Check(Straight(progress, 3) == 0, "A new path needs enough movement to measure its direction.");
-Check(Straight(progress, 2) > 0, "Training should resume once a new path has enough movement.");
+Check(Straight(progress, 0.5) == 0, "A new path needs enough movement to measure its direction.");
+Check(Straight(progress, 0.25) > 0, "A straight path should start granting XP within the first meter.");
+
+Straight(progress, 25);
+for (int i = 0; i < 17 * 8; i++)
+    progress.Record(-0.125, 0, true);
+Check(progress.Record(-0.125, 0, true) > 0, "Sustained walking should resume training sooner after a U-turn.");
+
 Check(WalkingProgress.CarryBonus(0) == 0, "Level zero should give no capacity bonus.");
 Check(WalkingProgress.CarryBonus(50) == 100, "Level 50 should add 100 carrying capacity.");
 Check(WalkingProgress.CarryBonus(100) == 200, "Level 100 should add 200 carrying capacity.");

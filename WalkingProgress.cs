@@ -5,8 +5,8 @@ namespace OverweightSkill
 {
     internal sealed class WalkingProgress
     {
-        private const double WindowDistance = 24;
-        private const double MinimumDistance = 4;
+        private const double WindowDistance = 20;
+        private const double MinimumDistance = 0.75;
         private const double MinimumDirectness = 0.6;
 
         private readonly Queue<Step> steps = new Queue<Step>();
@@ -25,7 +25,7 @@ namespace OverweightSkill
             netX += x;
             netZ += z;
 
-            // Keep at least 24 meters, with at most one extra physics step.
+            // Keep the shortest series of steps that covers the window distance.
             while (distance - steps.Peek().Length >= WindowDistance)
             {
                 Step oldest = steps.Dequeue();

@@ -11,7 +11,7 @@ namespace OverweightSkill
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string Guid = "fr.romaindurand.overweightskill";
-        private const string Version = "1.0.2";
+        private const string Version = "1.0.3";
 
         // Keep this ID stable. Valheim stores its integer value in character saves.
         private const Skills.SkillType Overweight = (Skills.SkillType)476197535;

@@ -2,7 +2,7 @@
 
 Overweight is a skill in Valheim's Skills menu. Walk on land with more weight than your current carrying limit to train it. Each level adds 2 to carrying capacity, up to 200 at level 100. The bonus stacks with belts and other native carry weight modifiers.
 
-XP comes from horizontal movement. The mod compares the distance you walked over the last 24 meters with how far you got from your starting point. A fairly straight route earns more XP. Ordinary turns still count, while walking into a wall or repeatedly circling a small area earns little or none. Pausing keeps your recent route. Your skill level and XP are saved with your character and follow Valheim's skill gain and death settings.
+XP comes from horizontal movement and can start after 0.75 meters on a fresh route. The mod compares the distance you walked over the last 20 meters with how far you got from the start of that stretch. A fairly straight route earns more XP. Ordinary turns still count, while walking into a wall or repeatedly circling a small area earns little or none. Pausing keeps your recent route. Your skill level and XP are saved with your character and follow Valheim's skill gain and death settings.
 
 ## Screenshots
 
