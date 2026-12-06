@@ -26,7 +26,7 @@ Install OverweightSkill and BepInExPack Valheim in your mod manager. For a local
 
 Install OverweightSkill on each player's game client that should gain the skill. The same setup applies to hosted co-op and a vanilla dedicated server. Players can join the same world with or without the mod. On a hosted co-op game, the host installs it only if they want the skill on their own character. A dedicated server requires no mod installation.
 
-The skill level and XP follow your character across worlds. Keep the mod enabled on any client you use to play that character. Loading the character without the mod and saving again can remove the skill progress from the save.
+The skill level and XP follow your character across worlds and survive saving in vanilla once the character has been saved with OverweightSkill 1.0.4 or newer. Save the character at least once with the updated mod enabled before switching to vanilla to preserve existing progress.
 
 ## Build
 

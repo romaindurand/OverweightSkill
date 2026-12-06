@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using BepInEx;
 using HarmonyLib;
 using UnityEngine;
@@ -11,7 +12,8 @@ namespace OverweightSkill
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string Guid = "fr.romaindurand.overweightskill";
-        private const string Version = "1.0.3";
+        private const string Version = "1.0.4";
+        private const string ProgressKey = Guid + ".progress.v1";
 
         // Keep this ID stable. Valheim stores its integer value in character saves.
         private const Skills.SkillType Overweight = (Skills.SkillType)476197535;
@@ -24,6 +26,8 @@ namespace OverweightSkill
             m_description = "$" + DescriptionKey,
             m_increseStep = 1f
         };
+        private static readonly FieldInfo SkillDataField = typeof(Skills).GetField("m_skillData",
+            BindingFlags.Instance | BindingFlags.NonPublic);
 
         private readonly WalkingProgress progress = new WalkingProgress();
         private Harmony harmony;
@@ -152,6 +156,52 @@ namespace OverweightSkill
             private static void Postfix(Skills.SkillType __0, ref bool __result)
             {
                 __result |= __0 == Overweight;
+            }
+        }
+
+        private static Dictionary<Skills.SkillType, Skills.Skill> GetSkillData(Player player) =>
+            (Dictionary<Skills.SkillType, Skills.Skill>)SkillDataField.GetValue(player.GetSkills());
+
+        [HarmonyPatch(typeof(Player), nameof(Player.Save))]
+        private static class SaveSkillProgress
+        {
+            private static void Prefix(Player __instance)
+            {
+                if (GetSkillData(__instance).TryGetValue(Overweight, out Skills.Skill skill))
+                {
+                    __instance.m_customData[ProgressKey] = string.Format(CultureInfo.InvariantCulture,
+                        "{0:G9}|{1:G9}", skill.m_level, skill.m_accumulator);
+                }
+                else
+                {
+                    __instance.m_customData.Remove(ProgressKey);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Player), nameof(Player.Load))]
+        private static class RestoreSkillProgress
+        {
+            private static void Postfix(Player __instance)
+            {
+                var skills = GetSkillData(__instance);
+                if (skills.ContainsKey(Overweight) || !__instance.m_customData.TryGetValue(ProgressKey, out string saved))
+                    return;
+
+                // Vanilla keeps custom data when it drops the unknown entry from the native skill list.
+                string[] parts = saved.Split('|');
+                if (parts.Length == 2
+                    && float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float level)
+                    && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float xp)
+                    && level >= 0f && level <= Skills.c_MaxSkillLevel
+                    && xp >= 0f && !float.IsInfinity(xp))
+                {
+                    skills.Add(Overweight, new Skills.Skill(SkillDefinition)
+                    {
+                        m_level = level,
+                        m_accumulator = xp
+                    });
+                }
             }
         }
 
