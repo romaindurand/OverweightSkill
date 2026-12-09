@@ -12,7 +12,7 @@ namespace OverweightSkill
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string Guid = "fr.romaindurand.overweightskill";
-        private const string Version = "1.0.4";
+        private const string Version = "1.0.5";
         private const string ProgressKey = Guid + ".progress.v1";
 
         // Keep this ID stable. Valheim stores its integer value in character saves.

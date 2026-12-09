@@ -7,4 +7,4 @@ repository = "https://thunderstore.io"
 communities = ["valheim"]
 
 [publish.categories]
-valheim = ["mods", "misc", "client-side", "utility", "transportation"]
+valheim = ["mods", "misc", "client-side", "utility", "transportation", "tweaks"]

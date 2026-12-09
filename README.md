@@ -28,6 +28,24 @@ Install OverweightSkill on each player's game client that should gain the skill.
 
 The skill level and XP follow your character across worlds and survive saving in vanilla once the character has been saved with OverweightSkill 1.0.4 or newer. Save the character at least once with the updated mod enabled before switching to vanilla to preserve existing progress.
 
+## Changelog
+
+### 1.0.4 (2026-12-06)
+
+- Overweight level and XP now survive saves made in vanilla Valheim. Save your character once with the updated mod enabled before switching to vanilla.
+
+### 1.0.3 (2026-12-05)
+
+- Overweight XP can start after 0.75 metres on a fresh route. The skill now checks how straight you walked over the last 20 metres.
+
+### 1.0.1 (2026-11-29)
+
+- Replaced the custom skill icon with Valheim's encumbrance icon in the Skills menu and level-up notifications.
+
+### 1.0.0 (2026-11-29)
+
+- Added the Overweight skill. Walking while overencumbered earns XP, and each level adds 2 to carrying capacity.
+
 ## Build
 
 Set `VALHEIM_DIR` to the Valheim install directory and `BEPINEX_DIR` to your profile's BepInEx directory. With the .NET 10 SDK and Python 3 installed, run `make package` to build, run the movement and capacity tests, and generate the ZIP in `dist/`. Run `make` to build and copy the DLL to your profile.
