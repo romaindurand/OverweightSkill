@@ -12,7 +12,7 @@ namespace OverweightSkill
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string Guid = "fr.romaindurand.overweightskill";
-        private const string Version = "1.0.5";
+        private const string Version = "1.0.6";
         private const string ProgressKey = Guid + ".progress.v1";
 
         // Keep this ID stable. Valheim stores its integer value in character saves.
@@ -29,13 +29,7 @@ namespace OverweightSkill
         private static readonly FieldInfo SkillDataField = typeof(Skills).GetField("m_skillData",
             BindingFlags.Instance | BindingFlags.NonPublic);
 
-        private readonly WalkingProgress progress = new WalkingProgress();
         private Harmony harmony;
-        private Player trackedPlayer;
-        private Rigidbody body;
-        private Vector2 previousPosition;
-        private bool hasPreviousPosition;
-        private bool wasWalkingOverweight;
 
         private void Awake()
         {
@@ -56,61 +50,43 @@ namespace OverweightSkill
             harmony?.UnpatchSelf();
         }
 
-        private void FixedUpdate()
+        [HarmonyPatch(typeof(Character), nameof(Character.CustomFixedUpdate))]
+        private static class TrackWalking
         {
-            Player player = Player.m_localPlayer;
-            if (!ReferenceEquals(player, trackedPlayer))
-            {
-                trackedPlayer = player;
-                body = player ? player.GetComponent<Rigidbody>() : null;
-                ResetTracking();
-            }
+            private static readonly WalkingProgress Progress = new WalkingProgress();
+            private static Player trackedPlayer;
+            private static Rigidbody body;
 
-            if (!body || player.IsDead() || player.IsTeleporting() || player.InIntro() || player.IsDebugFlying())
+            private static void Postfix(Character __instance, float __0)
             {
-                ResetTracking();
-                return;
-            }
+                Player player = Player.m_localPlayer;
+                if (!player || __instance != player)
+                    return;
 
-            Vector3 position = body.position;
-            var horizontalPosition = new Vector2(position.x, position.z);
-            Vector2 movement = horizontalPosition - previousPosition;
-            Vector3 input = player.GetMoveDir();
-            var direction = new Vector2(input.x, input.z);
-            bool walkingOverweight = direction.sqrMagnitude > 0.01f && player.IsOnGround()
-                && !player.IsSwimming() && !player.IsAttached() && !player.IsRiding()
-                && !player.InDodge() && !player.IsStaggering() && !player.GetStandingOnShip()
-                && player.HaveStamina() && player.IsEncumbered();
-
-            if (hasPreviousPosition)
-            {
-                float distance = movement.magnitude;
-                float tick = Time.fixedDeltaTime;
-                if (distance > 15f * tick)
+                if (!ReferenceEquals(player, trackedPlayer))
                 {
-                    progress.Reset();
+                    trackedPlayer = player;
+                    body = player.GetComponent<Rigidbody>();
+                    Progress.Reset();
                 }
-                else if (distance >= 0.1f * tick)
+
+                if (!body || player.IsDead() || player.IsTeleporting() || player.InIntro() || player.IsDebugFlying())
                 {
-                    bool matchesInput = Vector2.Dot(movement, direction) >= 0.5f * distance * direction.magnitude;
-                    double experience = progress.Record(movement.x, movement.y,
-                        walkingOverweight && wasWalkingOverweight && matchesInput);
-                    if (experience > 0)
-                        player.RaiseSkill(Overweight, (float)experience);
+                    Progress.Reset();
+                    return;
                 }
+
+                Vector3 position = body.position;
+                Vector3 input = player.GetMoveDir();
+                bool walkingOverweight = player.IsEncumbered() && player.IsOnGround()
+                    && !player.IsSwimming() && !player.IsAttached() && !player.IsRiding()
+                    && !player.InDodge() && !player.IsStaggering() && !player.GetStandingOnShip();
+
+                double experience = Progress.Record(position.x, position.z, input.x, input.z,
+                    walkingOverweight, __0);
+                if (experience > 0)
+                    player.RaiseSkill(Overweight, (float)experience);
             }
-
-            previousPosition = horizontalPosition;
-            hasPreviousPosition = true;
-            wasWalkingOverweight = walkingOverweight;
-        }
-
-        private void ResetTracking()
-        {
-            if (hasPreviousPosition)
-                progress.Reset();
-            hasPreviousPosition = false;
-            wasWalkingOverweight = false;
         }
 
         private static void SetTranslations(string language, Dictionary<string, string> words)

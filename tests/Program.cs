@@ -7,63 +7,67 @@ static void Check(bool condition, string message)
         throw new InvalidOperationException(message);
 }
 
-static double Straight(WalkingProgress progress, double meters, bool eligible = true)
+static void CheckDistance(double actual, double expected, string message)
 {
-    double experience = 0;
-    for (int i = 0; i < meters * 8; i++)
-        experience += progress.Record(0.125, 0, eligible);
-    return experience;
+    Check(Math.Abs(actual - expected) < 1e-9, $"{message} Expected {expected}, got {actual}.");
 }
 
+const double tick = 0.02;
 var progress = new WalkingProgress();
-Check(Straight(progress, 40) >= 36, "Straight walking should grant XP in proportion to distance.");
+Check(progress.Record(0, 0, 1, 0, true, tick) == 0, "The initial sample establishes the position.");
+CheckDistance(progress.Record(0.001, 0, 0, 0, true, tick), 0.001,
+    "A very slow first step should grant XP even if the player immediately releases the controls.");
+Check(progress.Record(0.002, 0, 1, 0, true, tick) == 0,
+    "Starting to walk should not credit displacement from the preceding idle step.");
+CheckDistance(progress.Record(0.125, 0, 0, 0, true, tick), 0.123,
+    "A second short walk should earn XP immediately.");
+progress.Record(0.125, 0, 1, 0, true, tick);
 for (int i = 0; i < 500; i++)
-    Check(progress.Record(0, 0, true) == 0, "Walking in place should grant no XP.");
-Check(Straight(progress, 2) == 2, "Stopping should preserve progress along a route.");
-Check(Straight(progress, 30, eligible: false) == 0, "Unencumbered travel should grant no XP.");
+    Check(progress.Record(0.125, 0, 1, 0, true, tick) == 0, "Walking into a wall should grant no XP.");
 
-double afterCorner = 0;
-for (int i = 0; i < 12 * 8; i++)
-    afterCorner += progress.Record(0, 0.125, true);
-Check(afterCorner > 3, "An ordinary right-angle turn should still grant XP.");
+progress.Reset();
+progress.Record(0, 0, 1, 0, true, tick);
+for (int i = 1; i <= 320; i++)
+    CheckDistance(progress.Record(i * 0.125, 0, 1, 0, true, tick), 0.125,
+        "Straight walking should grant full XP for each step.");
 
-foreach (double radius in new[] { 2.0, 5.0, 6.0 })
+progress.Reset();
+for (int i = 0; i < 10; i++)
 {
-    progress.Reset();
-    double lapExperience = 0;
-    const int samplesPerLap = 192;
-    for (int i = 0; i < 4 * samplesPerLap; i++)
-    {
-        double angle = 2 * Math.PI * i / samplesPerLap;
-        double next = angle + 2 * Math.PI / samplesPerLap;
-        double dx = radius * (Math.Cos(next) - Math.Cos(angle));
-        double dz = radius * (Math.Sin(next) - Math.Sin(angle));
-        double experience = progress.Record(dx, dz, true);
-        if (i >= 3 * samplesPerLap)
-            lapExperience += experience;
-    }
-    Check(lapExperience == 0, $"Repeated circles of radius {radius} should stop granting XP.");
+    progress.Record(0, 0, 1, 0, true, tick);
+    CheckDistance(progress.Record(0.125, 0, -1, 0, true, tick), 0.125,
+        "A short outward step should earn XP even when immediately turning around.");
+    CheckDistance(progress.Record(0, 0, 0, 0, true, tick), 0.125,
+        "The return step should earn full XP.");
 }
 
 progress.Reset();
-double backtracking = 0;
-for (int i = 0; i < 6 * 12 * 8; i++)
+for (int i = 0; i < 10; i++)
 {
-    bool walkingOut = (i / (12 * 8)) % 2 == 0;
-    double experience = progress.Record(walkingOut ? 0.125 : -0.125, 0, walkingOut);
-    if (i >= 2 * 12 * 8)
-        backtracking += experience;
+    progress.Record(0, 0, 1, 0, true, tick);
+    CheckDistance(progress.Record(0.125, 0, 0, 1, true, tick), 0.125, "Walking east should earn XP.");
+    CheckDistance(progress.Record(0.125, 0.125, -1, 0, true, tick), 0.125, "Turning north should earn XP.");
+    CheckDistance(progress.Record(0, 0.125, 0, -1, true, tick), 0.125, "Turning west should earn XP.");
+    CheckDistance(progress.Record(0, 0, 0, 0, true, tick), 0.125, "Closing a loop should earn XP.");
 }
-Check(backtracking == 0, "Repeated backtracking should grant no XP, even when unloaded on the return.");
 
 progress.Reset();
-Check(Straight(progress, 0.5) == 0, "A new path needs enough movement to measure its direction.");
-Check(Straight(progress, 0.25) > 0, "A straight path should start granting XP within the first meter.");
+progress.Record(0, 0, 1, 0, false, tick);
+Check(progress.Record(0.125, 0, 1, 0, true, tick) == 0, "Unencumbered walking should grant no XP.");
+CheckDistance(progress.Record(0.25, 0, -1, 0, false, tick), 0.125, "The first overloaded step should grant XP.");
+Check(progress.Record(0.125, 0, 1, 0, true, tick) == 0, "The unloaded return should grant no XP.");
+CheckDistance(progress.Record(0.25, 0, 0, 0, true, tick), 0.125, "The next overloaded trip should grant full XP.");
 
-Straight(progress, 25);
-for (int i = 0; i < 17 * 8; i++)
-    progress.Record(-0.125, 0, true);
-Check(progress.Record(-0.125, 0, true) > 0, "Sustained walking should resume training sooner after a U-turn.");
+progress.Reset();
+progress.Record(0, 0, 0, 0, true, tick);
+Check(progress.Record(0.125, 0, -1, 0, true, tick) == 0, "Passive movement should grant no XP.");
+Check(progress.Record(0.25, 0, -1, 0, true, tick) == 0, "Movement opposite the controls should grant no XP.");
+Check(progress.Record(0.25, 0.125, 1, 0, true, tick) == 0, "Perpendicular displacement should grant no XP.");
+Check(progress.Record(100, 0.125, 1, 0, true, tick) == 0, "A sudden position jump should grant no XP.");
+CheckDistance(progress.Record(100.125, 0.125, 1, 0, true, tick), 0.125,
+    "Walking should resume earning XP immediately after a position jump.");
+progress.Reset();
+Check(progress.Record(500, 500, 1, 0, true, tick) == 0, "Reset should discard the old character position.");
 
 Check(WalkingProgress.CarryBonus(0) == 0, "Level zero should give no capacity bonus.");
 Check(WalkingProgress.CarryBonus(50) == 100, "Level 50 should add 100 carrying capacity.");
